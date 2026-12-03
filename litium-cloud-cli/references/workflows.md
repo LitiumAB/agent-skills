@@ -919,7 +919,7 @@ litium-cloud query jobs --completed --cancelled --interval 'last 3 days'
 ```
 
 **Verify.** `app list` / `environment list` reflect the change once the job completes; after a restart
-`app show` prints the new `Last restarted` time once every resource of the app has been re-applied.
+`app show` prints the new `Last restarted` time once the restart job has completed successfully.
 
 **Docs.** `/cloud/serverless/guides/operate/manage-app-lifecycle`,
 `/cloud/serverless/guides/operate/jobs-status-and-logs`, `/cloud/serverless/cli/app`.

@@ -214,8 +214,8 @@ is a parse error.
 
 ### Last restarted
 
-When every resource of the app was last re-applied by a successful job (restart, deploy, configuration
-update, resume, plan change, maintenance-window restart): the earliest of them. Unknown when not recorded.
+When the app's last successful job that re-applied it finished (restart, deploy, configuration update,
+resume, plan change, maintenance-window restart). Failed or cancelled jobs don't count. Unknown when not recorded.
 Shown in local time by `app show` and in the `app list` / `query app` tables; `-o json` has
 `lastRestartedAt`, left out when unknown. Not in CLI 2.11.0: check `--help` for the options.
 
