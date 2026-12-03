@@ -108,10 +108,10 @@ There is **no `app create` / `app install`** — install with `apply`.
 
 | Command | Required options | Notable options | Starts a job? | Notes |
 |---|---|---|---|---|
-| `app list` | — | `--filter <text>` | No | Columns: Id, Name, Description (+ State when paused, + Deprecated for a deprecated version) |
-| `app show` | `--app` | — | No | State, type, version, plan, plus Configurations, Exposes and Properties tables. The *artifact* property is what is deployed. Supports `-o manifest` |
+| `app list` | — | `--filter <text>` | No | Columns: Id, Name, Description (+ State when paused, + Deprecated for a deprecated version), Last restarted (empty when unknown) |
+| `app show` | `--app` | — | No | State, type, version, `Last restarted: <time>` (`unknown` when not recorded), plan, plus Configurations, Exposes and Properties tables. The *artifact* property is what is deployed. Supports `-o manifest` |
 | `app deploy` | `--app`, `--artifact` | — | **Yes** | Sets the app's artifact-reference property and rolls out. Repeat `--artifact` as `<property-name>=<artifact-id>` for extra references; `--artifact backup=` clears one. Artifact type must match the app |
-| `app restart` | `--app` | `--maintenance`, `--wait` | **Yes**, unless `--maintenance` | `--wait` blocks until the job finishes. `--maintenance` adds the restart to the environment's maintenance list instead and prints `Restart for app '<app-id>' added to the environment's maintenance list, will run during its next maintenance window.` — `--wait` has no effect with it, because no job starts until the window opens |
+| `app restart` | `--app` | `--maintenance`, `--wait`, `--if-not-restarted-since <time>` | **Yes**, unless `--maintenance` or skipped | `--wait` blocks until the job finishes. `--maintenance` adds the restart to the environment's maintenance list instead and prints `Restart for app '<app-id>' added to the environment's maintenance list, will run during its next maintenance window.` — `--wait` has no effect with it, because no job starts until the window opens. `--if-not-restarted-since` restarts only when the app was not [restarted](#last-restarted) at or after that [time](#time-values), with or without `--maintenance`; otherwise it prints `Skipped: app was last restarted at <time>.`, adds nothing to the maintenance list, ignores `--wait` and exits `0`. An unknown last restart counts as not restarted. A time in the future is refused |
 | `app pause` | `--app` | `--auto-yes` | **Yes** | Prompts `Pausing an app will make the app inaccessable. Do you want to continue?` A paused app is unreachable; runtime is not billed, persistent resources still are; deploys are rejected |
 | `app resume` | `--app` | — | **Yes** | Starts the app again with the same resources |
 | `app plan` | `--app`, and one of `--plan` / `--unset` | — | **Yes** | Plan ids from `marketplace show --app <app-type>`. Changing a plan restarts the app. Public apps answer that plans are not used |
@@ -196,13 +196,28 @@ Searches across every subscription you can see.
 
 | Command | Required options | Notable options | Starts a job? | Notes |
 |---|---|---|---|---|
-| `query app` | — | `--app <app-type>[@<version>][#plan=<plan-id>]` | No | Answers "which environments still run the old version?". Prints `No search result` when nothing matches |
+| `query app` | — | `--app <app-type>[@<version>][#plan=<plan-id>]` (repeatable), `--restarted-before <time>`, `--restarted-after <time>` | No | Answers "which environments still run the old version?" and "which apps were not restarted since `<time>`?". Columns include Subscription, Environment, Prod env and Last restarted. `--restarted-before` also matches an unknown last restart; `--restarted-after` never does. Both apply to every `--app`. Prints `No search result` when nothing matches |
 | `query environment` | — | `--name`, `--location`, `--tier (production\|non-production)` | No | Columns: Subscription, Id, Production, Environment name, Location |
 | `query jobs` | — | `-co`/`--completed`, `-ca`/`--cancelled`, `-c`/`--child`, `-i`/`--interval <interval>`, `--subscription`, `--environment` | No | Only queued and running jobs by default. `--completed`/`--cancelled` limit to today unless `--interval` is given |
 
 `--interval` takes plain language: `today`, `yesterday`, `this month`, `last 3 days`, `last week`,
 `last month`, `last year`, and ranges such as `'7 days to 2 days'`. The headline above the table
 repeats the period the CLI actually used.
+
+### Time values
+
+`--restarted-before`, `--restarted-after` and `--if-not-restarted-since` take a point in time: an
+ISO date/time such as `2026-03-04` or `2026-03-04T08:30` (local time unless it has an offset, such as
+`2026-03-04T08:30Z`), `now`, `today` / `yesterday` (local midnight), `now-2h`, `now-1d`, `30 min ago`,
+`2 days ago`. Units: `s`, `m`/`min`, `h`, `d`, `w`, `mo` (30 days), `y` (365 days). An unparsable value
+is a parse error.
+
+### Last restarted
+
+When every resource of the app was last re-applied by a successful job (restart, deploy, configuration
+update, resume, plan change, maintenance-window restart): the earliest of them. Unknown when not recorded.
+Shown in local time by `app show` and in the `app list` / `query app` tables; `-o json` has
+`lastRestartedAt`, left out when unknown. Not in CLI 2.11.0: check `--help` for the options.
 
 ## role
 
