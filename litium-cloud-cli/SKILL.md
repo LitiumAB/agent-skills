@@ -1,6 +1,6 @@
 ---
 name: litium-cloud-cli
-description: "Manage Litium Serverless Cloud with the litium-cloud CLI: environments, apps, artifacts, YAML manifests, secrets, access control, backups, custom domains and CI/CD pipeline deployments. Use for: CLI install or sign-in, deploy to Litium Cloud or Serverless Cloud, create environment, install Litium platform, Litium CDN, Litium Insights, Litium Storefront, payment or delivery apps, create or upload an artifact, write or apply a manifest, app deploy, app action, service principal, pipeline deployment (Azure DevOps, GitHub Actions), subscription and environment secrets, database and storage backup, restore, copy environment, custom domain, job status and logs, the Litium Cloud Portal. Triggers: litium-cloud, cloud CLI, deploy to Litium Cloud, environment, artifact, manifest, apply, service principal, secret, backup, restore, custom domain, app action, job failed, Portal. Not for moving a site off Litium legacy cloud: that is litium-cloud-migration, which takes its commands from here."
+description: "Manage Litium Serverless Cloud with the litium-cloud CLI: environments, apps, artifacts, YAML manifests, secrets, access control, backups, custom domains and CI/CD pipeline deployments. Use for: CLI install or sign-in, deploy to Litium Cloud or Serverless Cloud, create environment, install Litium platform, Litium CDN, Litium Insights, Litium Storefront, payment or delivery apps, create or upload an artifact, write or apply a manifest, app deploy, app action, service principal, pipeline deployment (Azure DevOps, GitHub Actions), subscription and environment secrets, database and storage backup, restore, copy environment, custom domain, job status and logs, the Litium Cloud Portal. Triggers: litium-cloud, cloud CLI, deploy to Litium Cloud, environment, artifact, manifest, apply, service principal, secret, backup, restore, custom domain, app action, last restarted, restart after rollout, job failed, Portal. Not for moving a site off Litium legacy cloud: that is litium-cloud-migration, which takes its commands from here."
 ---
 
 # Litium Cloud CLI
@@ -74,8 +74,8 @@ Read `references/concepts.md` for the detail. In brief:
 
 | Reference file | Load when the task involves |
 |---|---|
-| `references/concepts.md` | Hierarchy, app types and versions, plans, artifact types, manifest grammar, configurations and `valueFrom`, context file, auth, roles and inheritance, job states, maintenance windows, artifact retention, Portal vs CLI |
-| `references/commands.md` | Exact syntax of any `litium-cloud` command group, required and notable options, which commands start jobs, global options, exit codes, environment variables, CI behavior |
+| `references/concepts.md` | Hierarchy, app types and versions, plans, last restarted time, artifact types, manifest grammar, configurations and `valueFrom`, context file, auth, roles and inheritance, job states, maintenance windows, artifact retention, Portal vs CLI |
+| `references/commands.md` | Exact syntax of any `litium-cloud` command group, required and notable options, time values, which commands start jobs, global options, exit codes, environment variables, CI behavior |
 | `references/workflows.md` | A complete end-to-end task — the thirteen recipes listed under Workflow routing |
 
 ## Workflow routing
@@ -96,6 +96,7 @@ Load `references/workflows.md` and follow the named recipe.
 | Replicate one environment into another | `copy-environment` |
 | Put a customer domain in front of an app | `custom-domain` |
 | Restart, pause, resume, re-plan, uninstall an app; delete an environment | `app-lifecycle` |
+| Find and restart apps not restarted since a rollout or a given time | `app-lifecycle` |
 | View, set or clear the maintenance window; schedule a restart for it; view maintenance runs | `maintenance-window` |
 
 ## Docs index

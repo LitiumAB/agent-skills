@@ -836,6 +836,30 @@ artifact, properties and data.
 litium-cloud app restart --app <app-id> --wait
 ```
 
+**Restart only the apps not restarted since a time.** After a change at time `<T>` that apps pick up
+only at startup (a platform or configuration rollout, a shared secret), find the apps that still need
+a restart and restart them. `<T>` is a [time value](commands.md#time-values), such as
+`2026-03-04T08:30` (local time) or `2 days ago`; use one fixed absolute time for the whole run.
+
+```bash
+litium-cloud query app --app <app-type> --restarted-before <T>
+litium-cloud query app --app <app-type> --restarted-before <T> -o json
+```
+
+`query app` searches every subscription you can see: each row gives Subscription, Environment and
+`Prod env` — confirm production environments with the user before restarting them. Apps with an
+unknown last restart are listed too. Then, per app:
+
+```bash
+litium-cloud app restart --subscription <subscription-id> --environment <environment-id> --app <app-id> --if-not-restarted-since <T>
+litium-cloud app restart --subscription <subscription-id> --environment <environment-id> --app <app-id> --if-not-restarted-since <T> --maintenance
+```
+
+An app restarted at or after `<T>` in the meantime prints `Skipped: app was last restarted at <time>.`
+and exits `0`, with no job and nothing added to the maintenance list, so the loop is safe to re-run.
+A future `<T>` is refused. Use `--maintenance` to restart in each environment's maintenance window
+instead of now. Re-run the `query app` to see what is left.
+
 **Pause and resume.** A paused app is unreachable and its scheduled jobs and triggers do not run;
 databases and storage remain (and are still billed) while the app runtime is not. Deploys to a paused
 app are rejected with `App is currently paused. Resume the app before deploying.`
@@ -894,7 +918,8 @@ litium-cloud app job --app <app-id> --limit 10 --reverse
 litium-cloud query jobs --completed --cancelled --interval 'last 3 days'
 ```
 
-**Verify.** `app list` / `environment list` reflect the change once the job completes.
+**Verify.** `app list` / `environment list` reflect the change once the job completes; after a restart
+`app show` prints the new `Last restarted` time once the restart job has completed successfully.
 
 **Docs.** `/cloud/serverless/guides/operate/manage-app-lifecycle`,
 `/cloud/serverless/guides/operate/jobs-status-and-logs`, `/cloud/serverless/cli/app`.

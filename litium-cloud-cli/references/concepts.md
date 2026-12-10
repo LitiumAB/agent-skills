@@ -57,6 +57,12 @@ Storage-based private apps (MS SQL, File storage) have no plan and are billed on
 
 Apps are **never** installed with an `app install` command — always `litium-cloud apply -f <manifest>`.
 
+**Last restarted** is when the app's last successful job that re-applied it finished (restart, deploy,
+configuration update, resume, plan change, maintenance-window restart); failed or cancelled jobs don't
+count. Unknown when not recorded, and an unknown
+time counts as *not restarted* by `query app --restarted-before` and `app restart --if-not-restarted-since`.
+Use it to find and restart only the apps that have not picked up a change made at a known time.
+
 ## Artifacts
 
 An artifact is an immutable file uploaded to a **subscription**, so the same artifact can be deployed
