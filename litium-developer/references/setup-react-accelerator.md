@@ -73,7 +73,7 @@ npm install
 
 ### Step 7: Import Field Definitions
 
-Ensure the backend is running before this step:
+Ensure the backend is running before this step. Accelerator versions with `litium-definitions/design/` need the design fields imported first; follow `references/react-accelerator/themes-and-design-fields.md`, "Import and export".
 
 ```powershell
 litium-storefront definition import \
@@ -114,7 +114,7 @@ dotnet run
 
 # Terminal 2: React dev server
 cd litium-installations/ReactAccelerator_1_13_0
-npm run dev   # or: yarn dev
+npm run dev
 
 # Terminal 3: Storefront proxy
 litium-storefront proxy --litium https://localhost:5001 --storefront http://localhost:3000

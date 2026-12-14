@@ -8,6 +8,9 @@ Next.js e-commerce storefront using Apollo Client 4.x + Litium Storefront GraphQ
 2. **Know the structure** — Directory conventions: `references/react-accelerator/project-structure.md`
 3. **Follow patterns** — Code patterns: `references/react-accelerator/code-patterns.md`
 4. **Template routing** — Creating templates: `references/react-accelerator/template-routing.md`
+5. **Blocks** — New block, layout blocks, design tokens in components: `references/react-accelerator/blocks.md`
+6. **Themes and design fields** — Tokens, themes, design import and export: `references/react-accelerator/themes-and-design-fields.md`
+7. **Page templates** — Block areas, composing pages from Sections: `references/react-accelerator/page-templates.md`
 
 ## Template Routing (Critical for New Templates)
 
@@ -35,13 +38,9 @@ Litium uses proxy-based routing (`proxy.ts`) that maps URLs to Next.js routes ba
 2. Use `[[...slug]]` catch-all route pattern
 3. Add `page.tsx` with GraphQL query for the specific type
 
-**For new block templates:**
-1. Create `{Name}Block.tsx` in `components/blocks/` (or run `yarn generate-block-components`)
-2. Register component in `services/blockService.server.ts`
-3. Add fragment in `operations/fragments/blocks/`
-4. Register fragment in `operations/fragments/blocks/allBlockTypes.ts`
+**For new block templates:** follow `references/react-accelerator/blocks.md`.
 
-See `references/react-accelerator/template-routing.md` for complete guide.
+See `references/react-accelerator/template-routing.md` for the routing guide.
 
 ## Environment Configuration
 
@@ -162,7 +161,7 @@ describe('Component', () => {
 ```
 
 ### Data Attributes for Testing
-Always add `data-testid` for e2e selection:
+Add `data-testid` for Jest tests. Production builds strip it, so Playwright specs select by role and text:
 ```tsx
 <div data-testid="cart-content__empty-cart">...</div>
 ```

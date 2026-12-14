@@ -1,6 +1,6 @@
 ---
 name: litium-developer
-description: "Help Litium partner developers build, configure, and deploy e-commerce sites and backoffice UI extensions. Use for React Accelerator (Next.js, GraphQL, blocks, cart, checkout, wishlist), MVC Accelerator (.NET Razor views, controllers, view models, client builds), local setup, Litium Cloud deployment, data modelling and product fields, Litium Admin, Storefront GraphQL, Connect, and Extension Management APIs, or forum.litium.com solutions. Covers @litiumab/platform-extension-sdk extensions in React, Vue, Angular, or Vanilla: scaffolding, extension.manifest.json, window.litiumExtension, sub-path routing, IIFE/Vite builds, testing, installation, and deployment. Triggers: build Litium site, create Litium project, product field, block, accelerator, Litium API, wishlist, cart, placeOrder, custom field, backoffice extension, platform-extension-sdk, UI extension, panel, or settings page extension."
+description: "Help Litium partner developers build, configure, and deploy e-commerce sites and backoffice UI extensions. Use for React Accelerator (Next.js, GraphQL, blocks, themes, page templates, cart, checkout, wishlist), MVC Accelerator (.NET Razor views, controllers, view models, client builds), local setup, Litium Cloud deployment, data modelling and product fields, Litium Admin, Storefront GraphQL, Connect, and Extension Management APIs, or forum.litium.com solutions. Covers @litiumab/platform-extension-sdk extensions in React, Vue, Angular, or Vanilla: scaffolding, extension.manifest.json, window.litiumExtension, sub-path routing, IIFE/Vite builds, testing, installation, and deployment. Triggers: build Litium site, product field, block, theme, design field, design token, layout block, Section/Columns/Card, page template, accelerator, Litium API, wishlist, cart, placeOrder, backoffice extension, panel, or settings page extension."
 ---
 
 # Litium Developer
@@ -41,6 +41,9 @@ Read these files **only** when the user's task requires that area:
 | `references/react-accelerator/code-patterns.md` | React Accelerator code patterns, `queryServer`, `mutateClient`, service layers, fragments, Apollo Client usage |
 | `references/react-accelerator/project-structure.md` | React Accelerator directory layout, `app/`, `components/`, `services/`, `operations/` folders |
 | `references/react-accelerator/graphql-sdl.md` | fetch Storefront GraphQL SDL, schema download, `RUNTIME_LITIUM_SERVER_URL`, available operations |
+| `references/react-accelerator/blocks.md` | create or change a block on the React Accelerator, block field/template YAML, fragment, `blockService.server.ts` registration, layout blocks (Section, Columns, Card), theme colours and design tokens in a component, block Jest test |
+| `references/react-accelerator/themes-and-design-fields.md` | themes, design fields, design tokens and their CSS variables, add a token/design field/theme, `DesignValue` block fields, design import and export with `litium-storefront definition` |
+| `references/react-accelerator/page-templates.md` | new page template on the React Accelerator, block areas (`blockContainers`), page route, compose a page from Sections in the page editor |
 | `references/extension/cli-commands.md` | scaffold new extension, `create` command, `add` command, `dev` command, `@litiumab/platform-extension-sdk` CLI |
 | `references/extension/manifest-reference.md` | `extension.manifest.json` fields, targets, `common.web-component`, `admin.menu-item`, `admin.settings-page`, `api.proxy`, `customElementTag`, `bundleUrl` |
 | `references/extension/bridge-api.md` | `window.litiumExtension`, `navigate()`, `replaceUrl()`, `showNotification()`, `getContext()`, `on()`, `off()`, `routeChanged`, `contextChanged` |
@@ -59,6 +62,7 @@ Read these files **only** when the user's task requires that area:
 **Step 0 (always):** Read `references/partner-guidance.md` first to understand what partners can/cannot modify.
 
 - **"How do I work on the React storefront?"** → read `references/react-accelerator/overview.md` first, then load specific references as needed (template-routing, code-patterns, etc.).
+- **"Create a block that uses the theme's colours"** → follow `references/react-accelerator/blocks.md`; for theme or token changes load `references/react-accelerator/themes-and-design-fields.md`, for a new page type `references/react-accelerator/page-templates.md`.
 - **"How do I deploy/manage Litium Cloud environments?"** → delegate to `litium-cloud-cli`.
 - **"How do we move our site from legacy cloud to Serverless Cloud?"** → delegate to `litium-cloud-migration`.
 - **"How do I set up Litium locally?"** → load the matching setup reference (empty / MVC / React).

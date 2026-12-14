@@ -1,0 +1,89 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its run in progress; each push to main has its own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plugin-and-skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Claude Code and the skills CLI (`npx -y skills` below) are unpinned on purpose: the job
+      # validates the repo with the versions partners install today. When a run fails without a
+      # repo change, check those tools' release notes first.
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@latest
+
+      - name: Validate the marketplace manifest
+        run: claude plugin validate . --strict
+
+      - name: Check the plugin entry and the MCP servers
+        run: |
+          # Every top-level folder with a SKILL.md is a skill and must be listed in the plugin entry.
+          skills=$(printf '%s\n' */SKILL.md | xargs -n1 dirname | sort | jq -R . | jq -sc .)
+          echo "Skills in the repo: $skills"
+          jq -e --argjson skills "$skills" '
+            .name == "litium"
+            and (.plugins | length) == 1
+            and .plugins[0].name == "litium"
+            and .plugins[0].source == "./"
+            and ([.plugins[0].skills[] | ltrimstr("./")] | sort) == $skills
+            and ([.. | objects | has("version") | select(.)] | length) == 0
+            and (.plugins[0] | has("mcpServers") | not)
+          ' .claude-plugin/marketplace.json
+          test ! -e .claude-plugin/plugin.json
+          jq -e '.mcpServers == {"litium-docs": {"type": "http", "url": "https://docs.litium.dev/mcp"}}' .mcp.json
+
+      - name: Install the plugin into an empty Claude Code config
+        run: |
+          expected=$(printf '%s\n' */SKILL.md | xargs -n1 dirname | sort)
+          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          project="$(mktemp -d)"
+          cd "$project"
+          claude plugin install litium --marketplace "$GITHUB_WORKSPACE"
+          claude plugin list --json | jq -e 'any(.[]; .id == "litium@litium" and .enabled == true)'
+          claude plugin details litium@litium | tee details.txt
+          installed=$(sed -nE 's/^ *Skills \([0-9]+\) +//p' details.txt | tr -d ' ' | tr ',' '\n' | sort)
+          if [ "$installed" != "$expected" ]; then
+            printf 'Expected skills:\n%s\nInstalled by the plugin:\n%s\n' "$expected" "$installed" >&2
+            exit 1
+          fi
+          claude mcp list | tee mcp.txt
+          grep -F 'litium-docs: https://docs.litium.dev/mcp (HTTP)' mcp.txt
+          if grep -F '/litium/mcp' mcp.txt; then
+            echo "The plugin must not register a platform MCP server." >&2
+            exit 1
+          fi
+
+      - name: Discover the skills with the skills CLI
+        run: |
+          expected=$(printf '%s\n' */SKILL.md | xargs -n1 dirname | sort)
+          listed=$(npx -y skills add . --list </dev/null)
+          printf '%s\n' "$listed"
+          actual=$(printf '%s\n' "$listed" | sed 's/\x1b\[[0-9;]*m//g' | sed -nE 's/^│ {4}([a-z0-9-]+)$/\1/p' | sort)
+          if [ "$actual" != "$expected" ]; then
+            printf 'Expected skills:\n%s\nListed by the skills CLI:\n%s\n' "$expected" "$actual" >&2
+            exit 1
+          fi
