@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "litium",
+  "description": "Litium's Claude Code plugin: agent skills and the documentation MCP server for building on the Litium platform.",
+  "owner": {
+    "name": "Litium AB",
+    "url": "https://www.litium.com"
+  },
+  "plugins": [
+    {
+      "name": "litium",
+      "description": "Litium agent skills (litium-developer, litium-cloud-cli, litium-cloud-migration) and the Litium documentation MCP server.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

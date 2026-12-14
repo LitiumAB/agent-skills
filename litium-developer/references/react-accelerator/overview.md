@@ -35,11 +35,11 @@ Litium uses proxy-based routing (`proxy.ts`) that maps URLs to Next.js routes ba
 2. Use `[[...slug]]` catch-all route pattern
 3. Add `page.tsx` with GraphQL query for the specific type
 
-**For new block templates:**
-1. Create `{Name}Block.tsx` in `components/blocks/` (or run `yarn generate-block-components`)
-2. Register component in `services/blockService.server.ts`
-3. Add fragment in `operations/fragments/blocks/`
-4. Register fragment in `operations/fragments/blocks/allBlockTypes.ts`
+**For new block templates** (full steps in `references/react-accelerator/create-a-block.md`):
+1. Add the block definition YAML in `litium-definitions/blocks/` and allow it in a parent (Section, Card or a page area); import with `litium-storefront definition import`
+2. Run `npm run generate-block-components`: registers the component in `services/blockService.server.ts` and adds a placeholder `{Name}Block.tsx` in `components/blocks/`
+3. Add a fragment in `operations/fragments/blocks/`, spread it in `allBlockTypes.ts` (top level) or the parent's `children` in `layout.ts` (nested), and add it to `createFragmentRegistry` in `services/apollo-client.ts`
+4. Style it with theme tokens (`references/react-accelerator/themes-and-design-fields.md`) and add a Jest test
 
 See `references/react-accelerator/template-routing.md` for complete guide.
 

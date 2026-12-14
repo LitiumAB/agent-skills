@@ -15,6 +15,7 @@ Litium.Storefront/
 │   └── error.tsx            # Error boundary
 ├── components/              # React components
 │   ├── blocks/              # CMS block components (named: {TemplateId}Block.tsx)
+│   │   └── layout/          # Layout block kit helpers: tokens.ts (design tokens), LayoutChildren.tsx
 │   ├── cart/                # Cart-related components
 │   ├── checkout/            # Checkout flow components
 │   │   ├── payments/        # Payment provider components
@@ -37,8 +38,10 @@ Litium.Storefront/
 │       ├── blocks/          # Block type fragments ({TemplateId}Block fragment)
 │       └── products/        # Product fragments
 ├── services/                # Business logic services
-│   └── blockService.server.ts  # Block component registry
-├── styles/                  # Global CSS/styles
+│   ├── blockService.server.ts  # Block component registry (written by npm run generate-block-components)
+│   └── designService.ts     # Design stylesheet URL and token CSS variable names
+├── styles/                  # Global CSS; theme.css maps design tokens into Tailwind @theme
+├── litium-definitions/      # Litium definitions as YAML: blocks, design (design fields, themes), websites, texts
 ├── utils/                   # Utility functions
 ├── public/                  # Static assets
 ├── e2e/                     # Playwright E2E tests
@@ -161,8 +164,8 @@ export const DiscountType = { ... };
 
 | File | Purpose | Script |
 |------|---------|--------|
-| `possibleTypes.json` | GraphQL union/interface types | `yarn generate-possible-types` |
-| Block components | CMS block component stubs | `yarn generate-block-components` |
+| `possibleTypes.json` | GraphQL union/interface types | `npm run generate-possible-types` |
+| Block components | CMS block component stubs | `npm run generate-block-components` |
 
 ## Configuration Files
 

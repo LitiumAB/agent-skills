@@ -171,7 +171,9 @@ Templates in Litium follow a consistent naming pattern that connects backend def
 
 ### Creating a New Block Template
 
-1. **Backend**: Create `BlockFieldTemplate` in `Litium.Accelerator/Definitions/Blocks/`:
+> The React Accelerator keeps its definitions as YAML in `litium-definitions/` and imports them with the Storefront CLI (`litium-storefront definition import`). For the full, current steps (definitions, allow-lists, fragment registry, theme tokens, Jest test, `npm run generate-block-components`), read `create-a-block.md`. The outline below also covers definitions written in .NET code.
+
+1. **Backend**: Create the block template: a YAML file in `litium-definitions/blocks/fieldTemplates/` (see `create-a-block.md`), or a `BlockFieldTemplate` in .NET code:
    ```csharp
    new BlockFieldTemplate(BlockTemplateNameConstants.MyBlock)
    {
@@ -181,7 +183,7 @@ Templates in Litium follow a consistent naming pattern that connects backend def
    }
    ```
 
-2. **Frontend**: Create component in `components/blocks/` (or run `yarn run generate-block-components`):
+2. **Frontend**: Create component in `components/blocks/` (or run `npm run generate-block-components`):
    ```tsx
    // components/blocks/MyBlockBlock.tsx
    interface MyBlockBlockProps {

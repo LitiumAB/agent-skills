@@ -1,0 +1,30 @@
+{
+  "name": "litium",
+  "version": "1.0.0",
+  "description": "Litium agent skills (litium-developer, litium-cloud-cli, litium-cloud-migration) and the Litium documentation MCP server, for building on the Litium platform and the React Accelerator.",
+  "author": {
+    "name": "Litium AB",
+    "url": "https://www.litium.com"
+  },
+  "homepage": "https://docs.litium.dev/platform/get-started/developer-tools/agent-skills",
+  "repository": "https://github.com/LitiumAB/agent-skills",
+  "keywords": [
+    "litium",
+    "e-commerce",
+    "react-accelerator",
+    "nextjs",
+    "graphql",
+    "skills"
+  ],
+  "skills": [
+    "./litium-developer",
+    "./litium-cloud-cli",
+    "./litium-cloud-migration"
+  ],
+  "mcpServers": {
+    "litium-docs": {
+      "type": "http",
+      "url": "https://docs.litium.dev/mcp"
+    }
+  }
+}

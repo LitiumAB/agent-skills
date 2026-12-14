@@ -10,7 +10,21 @@ A collection of AI agent skills for building on the Litium platform. Works with 
 | [litium-cloud-cli](./litium-cloud-cli/README.md) | Manage Litium Serverless Cloud with the `litium-cloud` CLI — environments, apps and manifests, artifacts and deployments, secrets, access control, backups and restore, custom domains, and CI/CD pipelines with service principals. |
 | [litium-cloud-migration](./litium-cloud-migration/README.md) | Guide a migration of an existing Litium 8 site from Litium legacy cloud to Serverless Cloud — assessment, code changes for Linux, environment setup, pipeline conversion, rehearsal, go-live runbook and support requests. Works together with `litium-cloud-cli`. |
 
-## Installing a Skill
+## Install in Claude Code (plugin)
+
+One command installs all Litium skills and the Litium documentation MCP server (`https://docs.litium.dev/mcp`) as the `litium` plugin:
+
+```bash
+claude plugin install litium --marketplace LitiumAB/agent-skills
+```
+
+Inside Claude Code, the same works as `/plugin install litium --marketplace LitiumAB/agent-skills`. Use `--scope project` to add it to the project's `.claude/settings.json` for your whole team. Update later with `claude plugin update litium@litium`.
+
+The React Accelerator offers the plugin when you open it in Claude Code.
+
+The platform MCP server of a Litium site (`/litium/mcp`) is not part of the plugin, because it needs the site's URL and a sign-in: see [Agent skills](https://docs.litium.dev/platform/get-started/developer-tools/agent-skills) on docs.litium.dev.
+
+## Installing a Skill (any agent)
 
 Skills are installed with the [`skills` CLI](https://www.npmjs.com/package/skills):
 
@@ -52,6 +66,18 @@ Set up a new Litium project with the React Accelerator.
 
 ```
 Create a new storefront page component with GraphQL data fetching.
+```
+
+```
+Create a testimonial block for the React Accelerator using the theme's colours: a quote, the person's name and role, and a background colour from the brand colours. Editors should be able to put it in a Section or a Card. Include the definitions, the fragment, the component and a Jest test.
+```
+
+```
+Add a Campaign page template with a Hero area and a Main area built from Sections.
+```
+
+```
+Add a "highlight" brand colour to our design fields and themes, and offer it as a Section background.
 ```
 
 ```
