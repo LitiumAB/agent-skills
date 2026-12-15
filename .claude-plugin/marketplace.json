@@ -12,8 +12,7 @@
       "source": "./",
       "description": "Litium skills for building on the React Accelerator, MVC Accelerator and back office extensions, running Litium Serverless Cloud with the litium-cloud CLI and migrating from Litium legacy cloud, plus the Litium docs MCP server",
       "category": "development",
-      "tags": ["litium", "e-commerce", "react-accelerator", "mcp"],
-      "skills": ["./litium-developer", "./litium-cloud-cli", "./litium-cloud-migration"]
+      "tags": ["litium", "e-commerce", "react-accelerator", "mcp"]
     }
   ]
 }

@@ -24,7 +24,10 @@ jobs:
     env:
       NO_COLOR: "1"
     steps:
+      # Depth 2 gives a pull request's merge commit its first parent: the base branch it merges into.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
@@ -37,24 +40,63 @@ jobs:
         run: npm install --global @anthropic-ai/claude-code@latest
 
       - name: Validate the marketplace manifest
-        run: claude plugin validate . --strict
+        run: claude plugin validate .claude-plugin/marketplace.json --strict
 
-      - name: Check the plugin entry and the MCP servers
+      - name: Validate the plugin manifest
+        run: claude plugin validate .claude-plugin/plugin.json --strict
+
+      # Fails on what Anthropic's plugin directory would refuse. Its warnings are printed but don't
+      # fail the job: the plugin has no listing icon yet, and the directory takes the icon only once.
+      - name: Check the plugin against Anthropic's plugin directory
+        run: claude plugin validate .claude-plugin/plugin.json --profile directory
+
+      - name: Check the manifests and the MCP servers
         run: |
-          # Every top-level folder with a SKILL.md is a skill and must be listed in the plugin entry.
+          # Every top-level folder with a SKILL.md is a skill and must be listed in plugin.json.
           skills=$(printf '%s\n' */SKILL.md | xargs -n1 dirname | sort | jq -R . | jq -sc .)
           echo "Skills in the repo: $skills"
           jq -e --argjson skills "$skills" '
             .name == "litium"
+            and .license == "MIT"
+            and (.version | test("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"))
+            and ([.skills[] | ltrimstr("./")] | sort) == $skills
+            and (has("mcpServers") | not)
+          ' .claude-plugin/plugin.json
+          # The entry only points at plugin.json: components and the version live there.
+          jq -e --slurpfile manifest .claude-plugin/plugin.json '
+            .name == "litium"
             and (.plugins | length) == 1
             and .plugins[0].name == "litium"
             and .plugins[0].source == "./"
-            and ([.plugins[0].skills[] | ltrimstr("./")] | sort) == $skills
+            and .plugins[0].description == $manifest[0].description
             and ([.. | objects | has("version") | select(.)] | length) == 0
-            and (.plugins[0] | has("mcpServers") | not)
+            and (.plugins[0] | (has("skills") or has("mcpServers")) | not)
           ' .claude-plugin/marketplace.json
-          test ! -e .claude-plugin/plugin.json
+          test -f LICENSE
           jq -e '.mcpServers == {"litium-docs": {"type": "http", "url": "https://docs.litium.dev/mcp"}}' .mcp.json
+
+      - name: Check that a plugin change raises the version
+        if: github.event_name == 'pull_request'
+        run: |
+          # HEAD is the pull request merged into its base; HEAD^1 is the base branch.
+          changed=$(git diff --name-only HEAD^1 HEAD -- . ':(exclude).github')
+          if [ -z "$changed" ]; then
+            echo "Only .github changed: the plugin is the same."
+            exit 0
+          fi
+          version=$(jq -r .version .claude-plugin/plugin.json)
+          if ! base_manifest=$(git show HEAD^1:.claude-plugin/plugin.json 2>/dev/null); then
+            echo "The base branch has no plugin.json: $version is the first version."
+            exit 0
+          fi
+          base_version=$(jq -r .version <<<"$base_manifest")
+          highest=$(printf '%s\n%s\n' "$base_version" "$version" | sort -V | tail -n1)
+          if [ "$version" = "$base_version" ] || [ "$highest" != "$version" ]; then
+            echo "::error file=.claude-plugin/plugin.json::The plugin changed, so raise version above $base_version (now $version). See Releasing in README.md."
+            printf 'Changed files:\n%s\n' "$changed"
+            exit 1
+          fi
+          echo "Version $base_version -> $version"
 
       - name: Install the plugin into an empty Claude Code config
         run: |

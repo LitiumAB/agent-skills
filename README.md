@@ -38,7 +38,16 @@ The plugin installs:
 
 The plugin doesn't connect your Litium platform's MCP server: each site has its own URL and sign-in. To connect it, see [MCP Server Overview](https://docs.litium.dev/apis/mcp-server/overview).
 
-Auto-update is off for third-party marketplaces. To get the latest skills, refresh the marketplace and update the plugin:
+### What the plugin sends and runs
+
+- The skills are Markdown and JSON reference files. The plugin has no hooks, scripts or local servers, and runs nothing on its own.
+- Through the `litium-docs` MCP server, Claude sends its documentation searches and page requests to `https://docs.litium.dev/mcp`. The server needs no sign-in and receives no project files.
+- The skills guide Claude to run commands in your project, such as `npm`, `dotnet`, the `litium-cloud` CLI and the Litium Storefront CLI. Those commands reach npm, the Litium NuGet feed, Litium Cloud and your own Litium installation, and Claude Code asks for your permission as for any other command.
+- The plugin collects no data.
+
+### Update the plugin
+
+Each release raises the plugin's version. Auto-update is off for third-party marketplaces. To get the latest release, refresh the marketplace and update the plugin:
 
 ```bash
 claude plugin marketplace update litium
@@ -124,3 +133,17 @@ Write the go-live runbook for next Thursday. The customer is already on Fastly.
 ```
 
 The agent will follow the skill's instructions — scaffolding projects, generating code, explaining patterns, and guiding deployments — without any extra configuration.
+
+## Releasing
+
+The plugin version is `version` in `.claude-plugin/plugin.json`, in [semantic versioning](https://semver.org). Claude Code installs a change only when that version changes, so raise it in every pull request that changes the plugin:
+
+- **Patch** (`1.0.1`): fixes and wording changes.
+- **Minor** (`1.1.0`): new references, new skill content or a new MCP server.
+- **Major** (`2.0.0`): a skill removed or renamed, or another change that breaks how partners use the plugin.
+
+Don't set `version` in `.claude-plugin/marketplace.json`. The `Validate` workflow fails a pull request that changes anything outside `.github/` without raising the version. `npx skills add` doesn't read the version.
+
+## License
+
+[MIT](./LICENSE)

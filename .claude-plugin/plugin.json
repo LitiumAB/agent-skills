@@ -1,0 +1,17 @@
+{
+  "name": "litium",
+  "displayName": "Litium",
+  "version": "1.0.0",
+  "description": "Litium skills for building on the React Accelerator, MVC Accelerator and back office extensions, running Litium Serverless Cloud with the litium-cloud CLI and migrating from Litium legacy cloud, plus the Litium docs MCP server",
+  "author": {
+    "name": "Litium",
+    "url": "https://www.litium.com"
+  },
+  "homepage": "https://docs.litium.dev/platform/get-started/developer-tools/agent-skills",
+  "documentationUrl": "https://docs.litium.dev/platform/get-started/developer-tools/agent-skills",
+  "privacyPolicyUrl": "https://www.litium.com/privacy-policy-at-litium",
+  "repository": "https://github.com/LitiumAB/agent-skills",
+  "license": "MIT",
+  "keywords": ["litium", "e-commerce", "react-accelerator", "mcp"],
+  "skills": ["./litium-developer", "./litium-cloud-cli", "./litium-cloud-migration"]
+}
