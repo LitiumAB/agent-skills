@@ -69,6 +69,8 @@ Templates in Litium follow a consistent naming pattern that connects backend def
 
 ### Creating a New Page Template
 
+The React Accelerator defines its page templates in YAML under `litium-definitions/websites/fieldTemplates/`; for that flow (block areas, route, composing pages from Sections) follow `references/react-accelerator/page-templates.md`. The steps below show a template defined in C# on the platform side.
+
 1. **Backend**: Create `PageFieldTemplate` in `Litium.Accelerator/Definitions/Pages/`:
    ```csharp
    new PageFieldTemplate(PageTemplateNameConstants.MyCustomPage)
@@ -171,71 +173,9 @@ Templates in Litium follow a consistent naming pattern that connects backend def
 
 ### Creating a New Block Template
 
-1. **Backend**: Create `BlockFieldTemplate` in `Litium.Accelerator/Definitions/Blocks/`:
-   ```csharp
-   new BlockFieldTemplate(BlockTemplateNameConstants.MyBlock)
-   {
-       CategorySystemId = pageCategoryId,
-       Icon = "fas fa-cube",
-       FieldGroups = new[] { /* block fields */ }
-   }
-   ```
+Follow `references/react-accelerator/blocks.md`: field and template YAML, allow-lists, fragment, registration in `services/blockService.server.ts`, a component styled with design tokens, and its Jest test.
 
-2. **Frontend**: Create component in `components/blocks/` (or run `yarn run generate-block-components`):
-   ```tsx
-   // components/blocks/MyBlockBlock.tsx
-   interface MyBlockBlockProps {
-     systemId: string;
-     fields: {
-       // your block fields from GraphQL
-     };
-     priority?: boolean;
-   }
-
-   export default function MyBlockBlock(props: MyBlockBlockProps) {
-     return <div>{/* render block */}</div>;
-   }
-   ```
-
-3. **Register component** in `services/blockService.server.ts`:
-   ```typescript
-   import MyBlockBlock from 'components/blocks/MyBlockBlock';
-
-   const Components: { [typename: string]: ... } = {
-     // existing blocks...
-     MyBlockBlock,
-   };
-   ```
-
-4. **Add fragment** in `operations/fragments/blocks/`:
-   ```typescript
-   // operations/fragments/blocks/myBlock.ts
-   import { gql } from '@apollo/client';
-
-   export const MY_BLOCK_FRAGMENT = gql`
-     fragment MyBlockBlock on MyBlockBlock {
-       systemId
-       fields {
-         # your block fields
-       }
-     }
-   `;
-   ```
-
-5. **Register fragment** in `operations/fragments/blocks/allBlockTypes.ts`:
-   ```typescript
-   import { MY_BLOCK_FRAGMENT } from './myBlock';
-
-   export const ALL_BLOCK_TYPES_FRAGMENT = gql`
-     fragment AllBlockTypes on IBlock {
-       ... on IBlockItem { systemId }
-       ...BannerBlock
-       ...MyBlockBlock  // Add your block here
-     }
-     ${BANNER_BLOCK_FRAGMENT}
-     ${MY_BLOCK_FRAGMENT}  // Include fragment
-   `;
-   ```
+A block template defined in C# on the platform side is a `BlockFieldTemplate` in `Litium.Accelerator/Definitions/Blocks/` (`new BlockFieldTemplate(BlockTemplateNameConstants.MyBlock) { CategorySystemId, Icon, FieldGroups }`), with its fields defined in C# too. That definition takes the place of the field and template YAML of `blocks.md` (steps 1 and 2) and their import (step 4); once the platform runs with it, continue with `blocks.md` from step 3 (Fragment).
 
 ## Layout Groups
 

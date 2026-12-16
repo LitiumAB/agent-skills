@@ -1,0 +1,128 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its run in progress; each push to main has its own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plugin-and-skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NO_COLOR: "1"
+    steps:
+      # Depth 2 gives a pull request's merge commit its first parent: the base branch it merges into.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Claude Code and the skills CLI (`npx -y skills` below) are unpinned on purpose: the job
+      # validates the repo with the versions partners install today. When a run fails without a
+      # repo change, check those tools' release notes first.
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@latest
+
+      - name: Validate the marketplace manifest
+        run: claude plugin validate .claude-plugin/marketplace.json --strict
+
+      # --strict fails on the manifest's warnings; --profile directory also fails on what Anthropic's
+      # plugin directory would refuse or warn about.
+      - name: Validate the plugin for Anthropic's plugin directory
+        run: claude plugin validate .claude-plugin/plugin.json --strict --profile directory
+
+      - name: Check the manifests and the MCP servers
+        run: |
+          # Every top-level folder with a SKILL.md is a skill and must be listed in plugin.json.
+          skills=$(printf '%s\n' */SKILL.md | xargs -n1 dirname | sort | jq -R . | jq -sc .)
+          echo "Skills in the repo: $skills"
+          jq -e --argjson skills "$skills" '
+            .name == "litium"
+            and .license == "MIT"
+            and (.version | test("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"))
+            and ([.skills[] | ltrimstr("./")] | sort) == $skills
+            and (has("mcpServers") | not)
+          ' .claude-plugin/plugin.json
+          # The entry only points at plugin.json: components and the version live there.
+          jq -e --slurpfile manifest .claude-plugin/plugin.json '
+            .name == "litium"
+            and (.plugins | length) == 1
+            and .plugins[0].name == "litium"
+            and .plugins[0].source == "./"
+            and .plugins[0].description == $manifest[0].description
+            and ([.. | objects | has("version") | select(.)] | length) == 0
+            and (.plugins[0] | (has("skills") or has("mcpServers")) | not)
+          ' .claude-plugin/marketplace.json
+          test -f LICENSE
+          jq -e '.mcpServers == {"litium-docs": {"type": "http", "url": "https://docs.litium.dev/mcp"}}' .mcp.json
+
+      - name: Check that a plugin change raises the version
+        if: github.event_name == 'pull_request'
+        run: |
+          # HEAD is the pull request merged into its base; HEAD^1 is the base branch.
+          changed=$(git diff --name-only HEAD^1 HEAD -- . ':(exclude).github')
+          if [ -z "$changed" ]; then
+            echo "Only .github changed: the plugin is the same."
+            exit 0
+          fi
+          version=$(jq -r .version .claude-plugin/plugin.json)
+          if ! base_manifest=$(git show HEAD^1:.claude-plugin/plugin.json 2>/dev/null); then
+            echo "The base branch has no plugin.json: $version is the first version."
+            exit 0
+          fi
+          base_version=$(jq -r .version <<<"$base_manifest")
+          highest=$(printf '%s\n%s\n' "$base_version" "$version" | sort -V | tail -n1)
+          if [ "$version" = "$base_version" ] || [ "$highest" != "$version" ]; then
+            echo "::error file=.claude-plugin/plugin.json::The plugin changed, so raise version above $base_version (now $version). See Releasing in README.md."
+            printf 'Changed files:\n%s\n' "$changed"
+            exit 1
+          fi
+          echo "Version $base_version -> $version"
+
+      - name: Install the plugin into an empty Claude Code config
+        run: |
+          expected=$(printf '%s\n' */SKILL.md | xargs -n1 dirname | sort)
+          export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+          project="$(mktemp -d)"
+          cd "$project"
+          claude plugin install litium --marketplace "$GITHUB_WORKSPACE"
+          claude plugin list --json | jq -e 'any(.[]; .id == "litium@litium" and .enabled == true)'
+          claude plugin details litium@litium | tee details.txt
+          installed=$(sed -nE 's/^ *Skills \([0-9]+\) +//p' details.txt | tr -d ' ' | tr ',' '\n' | sort)
+          if [ "$installed" != "$expected" ]; then
+            printf 'Expected skills:\n%s\nInstalled by the plugin:\n%s\n' "$expected" "$installed" >&2
+            exit 1
+          fi
+          claude mcp list | tee mcp.txt
+          grep -F 'litium-docs: https://docs.litium.dev/mcp (HTTP)' mcp.txt
+          if grep -F '/litium/mcp' mcp.txt; then
+            echo "The plugin must not register a platform MCP server." >&2
+            exit 1
+          fi
+
+      - name: Discover the skills with the skills CLI
+        run: |
+          expected=$(printf '%s\n' */SKILL.md | xargs -n1 dirname | sort)
+          listed=$(npx -y skills add . --list </dev/null)
+          printf '%s\n' "$listed"
+          actual=$(printf '%s\n' "$listed" | sed 's/\x1b\[[0-9;]*m//g' | sed -nE 's/^│ {4}([a-z0-9-]+)$/\1/p' | sort)
+          if [ "$actual" != "$expected" ]; then
+            printf 'Expected skills:\n%s\nListed by the skills CLI:\n%s\n' "$expected" "$actual" >&2
+            exit 1
+          fi

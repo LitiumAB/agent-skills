@@ -21,7 +21,7 @@ yarn --version        # Yarn (for client builds)
 ```
 
 Required services (use Docker Compose — see https://docs.litium.dev/platform/get-started/shared-dependencies/overview):
-- SQL Server on localhost:1433 (sa / Pass@word)
+- SQL Server on localhost:1433 (user `sa`; `<sa-password>` below is the password your SQL Server container was started with)
 - Elasticsearch on http://localhost:9200
 
 ## Quick Start
@@ -67,7 +67,7 @@ Create `Src/Litium.Accelerator.Mvc/appsettings.Development.json`:
 {
   "Litium": {
     "Data": {
-      "ConnectionString": "Server=localhost,1433;Initial Catalog=LitiumMvc_8280;User ID=sa;Password=Pass@word;TrustServerCertificate=True;"
+      "ConnectionString": "Server=localhost,1433;Initial Catalog=LitiumMvc_8280;User ID=sa;Password=<sa-password>;TrustServerCertificate=True;"
     },
     "Folder": {
       "Local": "../../Shared",
@@ -94,7 +94,7 @@ cd Src/Litium.Accelerator.Mvc
 dotnet tool restore
 dotnet restore
 dotnet litium-db update
-dotnet litium-db user --login admin --password Password!
+dotnet litium-db user --login admin --password "<admin-password>"
 ```
 
 ### Step 7: Build Client Projects
@@ -134,7 +134,7 @@ $env:ASPNETCORE_ENVIRONMENT="Development"; dotnet run --urls "https://localhost:
 ```
 
 **Back Office:** https://localhost:5001/Litium/  
-Login: `admin` / `Password!`
+Login: `admin` with the `<admin-password>` you chose above
 
 ## Deploy Accelerator (Required!)
 

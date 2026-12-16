@@ -161,8 +161,8 @@ export const DiscountType = { ... };
 
 | File | Purpose | Script |
 |------|---------|--------|
-| `possibleTypes.json` | GraphQL union/interface types | `yarn generate-possible-types` |
-| Block components | CMS block component stubs | `yarn generate-block-components` |
+| `possibleTypes.json` | GraphQL union/interface types | `npm run generate-possible-types` |
+| `services/blockService.server.ts` | Block component registry | see `references/react-accelerator/blocks.md`, "Register the block" |
 
 ## Configuration Files
 

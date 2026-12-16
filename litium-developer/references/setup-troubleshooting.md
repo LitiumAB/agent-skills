@@ -37,7 +37,7 @@ Use Docker Compose for easy service management: https://docs.litium.dev/platform
 docker ps | grep sql
 
 # Test connection
-sqlcmd -S localhost,1433 -U sa -P "Pass@word" -Q "SELECT @@VERSION"
+sqlcmd -S localhost,1433 -U sa -P "<sa-password>" -Q "SELECT @@VERSION"
 ```
 
 If using a non-default port, update the `Server=` value in your connection string (e.g., `Server=localhost,5434`).
@@ -75,7 +75,7 @@ Configure dotnet to use your proxy settings if behind a corporate firewall.
 
 ```powershell
 # Test database is accessible
-sqlcmd -S localhost,1433 -U sa -P "Pass@word" -d LitiumMvc_8280 -Q "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES"
+sqlcmd -S localhost,1433 -U sa -P "<sa-password>" -d LitiumMvc_8280 -Q "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES"
 ```
 
 Ensure the connection string in `appsettings.Development.json` matches the database name you created.
@@ -163,7 +163,7 @@ litium-storefront definition import \
   --file "litium-definitions/**/*.yaml" \
   --litium https://localhost:5001 \
   --litium-username admin \
-  --litium-password "Password!" \
+  --litium-password "<admin-password>" \
   --insecure
 ```
 
@@ -229,7 +229,7 @@ docker start elasticsearch    # Start if stopped
 ### Remove a single installation database
 
 ```bash
-sqlcmd -S localhost,1433 -U sa -P "Pass@word" -Q "DROP DATABASE [LitiumMvc_8280]"
+sqlcmd -S localhost,1433 -U sa -P "<sa-password>" -Q "DROP DATABASE [LitiumMvc_8280]"
 rm -rf ./litium-installations/MvcAccelerator_8_28_0
 # Windows PowerShell: Remove-Item -Recurse -Force ./litium-installations/MvcAccelerator_8_28_0
 ```
@@ -240,7 +240,7 @@ rm -rf ./litium-installations/MvcAccelerator_8_28_0
 # Stop all running processes (Ctrl+C)
 
 # Drop all Litium test databases
-sqlcmd -S localhost,1433 -U sa -P "Pass@word" -Q "
+sqlcmd -S localhost,1433 -U sa -P "<sa-password>" -Q "
 SELECT 'DROP DATABASE [' + name + ']' FROM sys.databases WHERE name LIKE 'Litium%'"
 # Review the output, then copy and execute each DROP statement
 

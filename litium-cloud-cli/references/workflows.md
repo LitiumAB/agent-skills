@@ -348,7 +348,8 @@ a `sqlbackup` artifact and a `storage` artifact.
    ```
 
 4. Open `https://<public_domain_name>/Litium`, taking the domain from the **Exposes** table. Without a
-   restored database, the first sign-in is `Admin` / `Password!` — change it immediately. With a
+   restored database, sign in with the default administrator account that the Litium Cloud
+   documentation gives, and change its password immediately. With a
    restored database, use the accounts from that database.
 
 **Verify.** `status show` reads `Status: completed` with no *failed* entry in **Details**,

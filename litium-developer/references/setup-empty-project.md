@@ -20,7 +20,7 @@ node --version        # Node.js 22.13+ or 24 (if using React Accelerator 1.20.0+
 ```
 
 Required services (use Docker Compose — see https://docs.litium.dev/platform/get-started/shared-dependencies/overview):
-- SQL Server on localhost:1433 (sa / Pass@word)
+- SQL Server on localhost:1433 (user `sa`; `<sa-password>` below is the password your SQL Server container was started with)
 - Elasticsearch on http://localhost:9200
 
 ## Quick Start
@@ -67,7 +67,7 @@ Create `appsettings.Development.json` in the project folder:
 {
   "Litium": {
     "Data": {
-      "ConnectionString": "Server=localhost,1433;Initial Catalog=LitiumEmpty_8280;User ID=sa;Password=Pass@word;TrustServerCertificate=True;"
+      "ConnectionString": "Server=localhost,1433;Initial Catalog=LitiumEmpty_8280;User ID=sa;Password=<sa-password>;TrustServerCertificate=True;"
     },
     "Folder": {
       "Local": "../../Shared",
@@ -93,7 +93,7 @@ Create `appsettings.Development.json` in the project folder:
 dotnet tool restore
 dotnet restore
 dotnet litium-db update
-dotnet litium-db user --login admin --password Password!
+dotnet litium-db user --login admin --password "<admin-password>"
 ```
 
 ### Step 7: Install Storefront CLI (if using React)
@@ -113,7 +113,7 @@ $env:ASPNETCORE_ENVIRONMENT="Development"; dotnet run --urls "https://localhost:
 ```
 
 **Back Office:** https://localhost:5001/Litium/  
-Login: `admin` / `Password!`
+Login: `admin` with the `<admin-password>` you chose above
 
 ## Folder Structure
 
@@ -142,7 +142,7 @@ dotnet nuget add source https://nuget.litium.com/nuget/ --name LitiumRelease
 ### SQL Server connection fails
 ```powershell
 # Test connection
-sqlcmd -S localhost,1433 -U sa -P "Pass@word" -Q "SELECT 1"
+sqlcmd -S localhost,1433 -U sa -P "<sa-password>" -Q "SELECT 1"
 
 # Check Docker container running
 docker ps | grep sql

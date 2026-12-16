@@ -126,7 +126,7 @@ For TypeScript types matching the schema:
 
 ```bash
 # Generate possibleTypes.json (union/interface mappings)
-yarn generate-possible-types
+npm run generate-possible-types
 ```
 
 This creates `possibleTypes.json` used by Apollo Client for cache normalization.
