@@ -1,0 +1,40 @@
+# Publishes main of the private LitiumAB/agent-skills-dev to the public LitiumAB/agent-skills.
+# Everything merged to main here becomes public right away, so keep unreleased work in pull
+# requests until its release. The push is a fast-forward: if the public main has a commit this
+# repository lacks (a partner pull request merged there), the job fails until that commit is
+# brought into this repository's main.
+name: Sync to public repository
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-public
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'LitiumAB/agent-skills-dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push main to LitiumAB/agent-skills
+        env:
+          DEPLOY_KEY: ${{ secrets.PUBLIC_REPO_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          # GitHub's published host key (https://api.github.com/meta).
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > ~/.ssh/known_hosts
+          git push git@github.com:LitiumAB/agent-skills.git HEAD:refs/heads/main
